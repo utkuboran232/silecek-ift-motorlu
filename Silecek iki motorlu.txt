@@ -1,0 +1,81 @@
+#include <Servo.h>
+
+Servo servo1;
+Servo servo2;
+
+int pos = 0;
+int sensorValue = 0;
+
+void setup() {
+  servo1.attach(9);
+  servo2.attach(10);
+  Serial.begin(9600);
+
+  servo1.write(0);
+  servo2.write(0);
+}
+
+void loop() {
+  sensorValue = analogRead(A0);
+
+  if (sensorValue > 900) {
+    servo1.write(0);
+    servo2.write(0);
+
+    // --- SERIAL PLOTTER ÜÇ SAYI ---
+    Serial.print(sensorValue);
+    Serial.print(" ");
+    Serial.print(0);       // servo1 açısı
+    Serial.print(" ");
+    Serial.println(0);     // servo2 açısı
+
+    // --- SERIAL MONITOR TEK SAYI ---
+    Serial.println(0);
+
+    delay(200);
+  }
+  else {
+    servo2.write(90);
+    delay(500);
+
+    int waitTime = map(sensorValue, 900, 200, 3000, 300);
+
+    // ===== 0 → 180 =====
+    for (pos = 0; pos <= 180; pos += 2) {
+      servo1.write(pos);
+
+      // --- PLOTTER'IN GÖRECEĞİ ÜÇ SAYI ---
+      Serial.print(sensorValue);
+      Serial.print(" ");
+      Serial.print(pos);     // servo1 açısı
+      Serial.print(" ");
+      Serial.println(90);    // servo2 açısı
+
+      // --- MONİTÖR'ÜN GÖRECEĞİ TEK SAYI ---
+      Serial.println(pos);
+
+      delay(10);
+    }
+
+    delay(150);
+
+    // ===== 180 → 0 =====
+    for (pos = 180; pos >= 0; pos -= 2) {
+      servo1.write(pos);
+
+      // PLOTTER VERİSİ
+      Serial.print(sensorValue);
+      Serial.print(" ");
+      Serial.print(pos);
+      Serial.print(" ");
+      Serial.println(90);
+
+      // MONİTÖR TEK SAYI
+      Serial.println(pos);
+
+      delay(10);
+    }
+
+    delay(waitTime);
+  }
+}
